@@ -66,7 +66,10 @@ export default function SimulatorPage() {
   };
 
   const validate = () => {
-    const fields = ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"];
+    const showReceiverBalances = !["CASH_IN", "CASH_OUT", "DEBIT"].includes(form.type);
+    const fields = showReceiverBalances
+      ? ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
+      : ["amount", "oldbalanceOrg", "newbalanceOrig"];
     for (const f of fields) {
       if (form[f] === "" || form[f] === null || isNaN(Number(form[f]))) {
         return `Please enter a valid number for ${f}.`;
@@ -95,8 +98,8 @@ export default function SimulatorPage() {
         amount: Number(form.amount),
         oldbalanceOrg: Number(form.oldbalanceOrg),
         newbalanceOrig: Number(form.newbalanceOrig),
-        oldbalanceDest: Number(form.oldbalanceDest),
-        newbalanceDest: Number(form.newbalanceDest),
+        oldbalanceDest: Number(form.oldbalanceDest || 0),
+        newbalanceDest: Number(form.newbalanceDest || 0),
       };
 
       const res = await fetch("/api/predict", {
@@ -241,33 +244,37 @@ export default function SimulatorPage() {
             </div>
           </div>
 
-          <div style={{ marginBottom: 6, fontSize: 12, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-            Receiver Balances
-          </div>
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">Old Balance (Before)</label>
-              <input
-                className="form-input"
-                type="number"
-                min={0}
-                value={form.oldbalanceDest}
-                onChange={(e) => setField("oldbalanceDest", e.target.value)}
-                placeholder="e.g. 0"
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label">New Balance (After)</label>
-              <input
-                className="form-input"
-                type="number"
-                min={0}
-                value={form.newbalanceDest}
-                onChange={(e) => setField("newbalanceDest", e.target.value)}
-                placeholder="e.g. 0"
-              />
-            </div>
-          </div>
+          {!["CASH_IN", "CASH_OUT", "DEBIT"].includes(form.type) && (
+            <>
+              <div style={{ marginBottom: 6, fontSize: 12, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                Receiver Balances
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Old Balance (Before)</label>
+                  <input
+                    className="form-input"
+                    type="number"
+                    min={0}
+                    value={form.oldbalanceDest}
+                    onChange={(e) => setField("oldbalanceDest", e.target.value)}
+                    placeholder="e.g. 0"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">New Balance (After)</label>
+                  <input
+                    className="form-input"
+                    type="number"
+                    min={0}
+                    value={form.newbalanceDest}
+                    onChange={(e) => setField("newbalanceDest", e.target.value)}
+                    placeholder="e.g. 0"
+                  />
+                </div>
+              </div>
+            </>
+          )}
 
           {error && (
             <div className="alert-banner danger" style={{ marginBottom: 16 }}>

@@ -2,8 +2,22 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Transaction from "@/models/Transaction";
 
+const USE_SPRING = process.env.USE_SPRING_BACKEND === "true";
+const SPRING_URL = process.env.SPRING_BACKEND_URL || "http://127.0.0.1:8080";
+
 // GET  /api/transactions  → list (with optional ?limit=&page=&type=&fraud=)
 export async function GET(request) {
+  if (USE_SPRING) {
+    try {
+      const { searchParams } = new URL(request.url);
+      const res = await fetch(`${SPRING_URL}/api/v1/transactions?${searchParams.toString()}`);
+      const data = await res.json();
+      return NextResponse.json(data, { status: res.status });
+    } catch (err) {
+      console.error("GET /api/transactions (Spring):", err);
+      return NextResponse.json({ success: false, message: "Spring backend unavailable" }, { status: 503 });
+    }
+  }
   try {
     await connectDB();
     const { searchParams } = new URL(request.url);
